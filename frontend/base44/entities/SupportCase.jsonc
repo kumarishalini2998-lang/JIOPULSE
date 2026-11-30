@@ -1,0 +1,108 @@
+{
+  "name": "SupportCase",
+  "type": "object",
+  "properties": {
+    "reference_number": {
+      "type": "string",
+      "title": "Reference number"
+    },
+    "provider": {
+      "type": "string",
+      "title": "Provider"
+    },
+    "issue_summary": {
+      "type": "string",
+      "title": "Issue summary"
+    },
+    "channel": {
+      "type": "string",
+      "title": "Channel",
+      "enum": [
+        "phone",
+        "app",
+        "web",
+        "email",
+        "in_person"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "blue",
+        "gray",
+        "gray"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "awaiting",
+        "resolved"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ]
+    },
+    "opened_at": {
+      "type": "string",
+      "title": "Opened at",
+      "format": "date-time"
+    },
+    "test_id": {
+      "type": "string",
+      "title": "Linked test id"
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "reference_number",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "name": "CommunityReport",
+  "type": "object",
+  "properties": {
+    "issue_category": {
+      "type": "string",
+      "title": "Issue category",
+      "enum": [
+        "slow_internet",
+        "frequent_disconnects",
+        "high_latency",
+        "unstable_network",
+        "poor_indoor",
+        "location_issue",
+        "other"
+      ],
+      "enumColors": [
+        "yellow",
+        "red",
+        "yellow",
+        "red",
+        "purple",
+        "blue",
+        "gray"
+      ]
+    },
+    "severity": {
+      "type": "string",
+      "title": "Severity",
+      "enum": [
+        "low",
+        "moderate",
+        "high"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "area_label": {
+      "type": "string",
+      "title": "Area label (coarse)"
+    },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude (coarse)"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude (coarse)"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "occurred_at": {
+      "type": "string",
+      "title": "Occurred at",
+      "format": "date-time"
+    },
+    "connection_type": {
+      "type": "string",
+      "title": "Connection type",
+      "enum": [
+        "fiber_broadband",
+        "home_broadband",
+        "fixed_wireless",
+        "mobile_5g",
+        "mobile_4g",
+        "campus_wifi",
+        "public_wifi"
+      ],
+      "enumColors": [
+        "blue",
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "gray",
+        "pink"
+      ]
+    },
+    "measured_download": {
+      "type": "number",
+      "title": "Measured download (Mbps)"
+    },
+    "measured_upload": {
+      "type": "number",
+      "title": "Measured upload (Mbps)"
+    },
+    "measured_ping": {
+      "type": "number",
+      "title": "Measured latency (ms)"
+    },
+    "test_id": {
+      "type": "string",
+      "title": "Linked test id"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "open",
+        "reviewing",
+        "resolved"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "title": "Data source",
+      "enum": [
+        "user",
+        "demo"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    }
+  },
+  "required": [
+    "issue_category",
+    "severity",
+    "status",
+    "source"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

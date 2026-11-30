@@ -1,0 +1,11 @@
+# Never commit local data, credentials or generated files.
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

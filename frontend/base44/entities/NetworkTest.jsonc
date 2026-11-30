@@ -1,0 +1,170 @@
+{
+  "name": "NetworkTest",
+  "type": "object",
+  "properties": {
+    "download_mbps": {
+      "type": "number",
+      "title": "Download (Mbps)"
+    },
+    "upload_mbps": {
+      "type": "number",
+      "title": "Upload (Mbps)"
+    },
+    "ping_ms": {
+      "type": "number",
+      "title": "Latency (ms)"
+    },
+    "jitter_ms": {
+      "type": "number",
+      "title": "Jitter (ms)"
+    },
+    "request_failure_pct": {
+      "type": "number",
+      "title": "Request failure rate (%)"
+    },
+    "score": {
+      "type": "number",
+      "title": "Network Experience Score"
+    },
+    "quality": {
+      "type": "string",
+      "title": "Quality",
+      "enum": [
+        "excellent",
+        "good",
+        "fair",
+        "poor",
+        "very_poor"
+      ],
+      "enumColors": [
+        "green",
+        "green",
+        "yellow",
+        "red",
+        "red"
+      ]
+    },
+    "connection_type": {
+      "type": "string",
+      "title": "Connection type",
+      "enum": [
+        "fiber_broadband",
+        "home_broadband",
+        "fixed_wireless",
+        "mobile_5g",
+        "mobile_4g",
+        "campus_wifi",
+        "public_wifi"
+      ],
+      "enumColors": [
+        "blue",
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "gray",
+        "pink"
+      ]
+    },
+    "provider_label": {
+      "type": "string",
+      "title": "Provider label (as entered)"
+    },
+    "area_label": {
+      "type": "string",
+      "title": "Area label (coarse)"
+    },
+    "latitude": {
+      "type": "number",
+      "title": "Latitude (coarse)"
+    },
+    "longitude": {
+      "type": "number",
+      "title": "Longitude (coarse)"
+    },
+    "duration_ms": {
+      "type": "number",
+      "title": "Test duration (ms)"
+    },
+    "latency_samples": {
+      "type": "number",
+      "title": "Latency samples"
+    },
+    "status": {
+      "type": "string",
+      "title": "Status",
+      "enum": [
+        "completed",
+        "partial",
+        "cancelled"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "title": "Data source",
+      "enum": [
+        "live",
+        "demo"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "title": "Notes"
+    }
+  },
+  "required": [
+    "connection_type",
+    "status",
+    "source"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

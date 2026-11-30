@@ -1,0 +1,65 @@
+name: Staging smoke (manual promotion gate)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # Trigger only AFTER an operator deploys the exact commit to HTTPS staging.
+  # Configure vars.STAGING_BASE_URL on the protected staging environment; never
+  # substitute localhost, the CI Vite server, or an invented staging address.
+  deployed-browser:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate deployed HTTPS origin before any browser setup
+        env:
+          BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: |
+          node - <<'JS'
+          const raw = process.env.BASE_URL;
+          if (!raw || !/^https:\/\/[^/]+\/?$/.test(raw)) {
+            console.error('Set staging environment variable STAGING_BASE_URL to the deployed HTTPS origin (no path/query).');
+            process.exit(1);
+          }
+          const url = new URL(raw);
+          if (url.username || url.password || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.localhost')) {
+            console.error('A public deployed HTTPS staging origin is required.');
+            process.exit(1);
+          }
+          JS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Check deployed app and API route responses (not just HTTP 200)
+        env:
+          BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 15 "$BASE_URL/login" -o /tmp/staging-login.html
+          grep -qi '<html' /tmp/staging-login.html
+          curl --fail --silent --show-error --max-time 15 "$BASE_URL/api/net/ping?ci=1" -o /tmp/staging-ping.txt
+          test "$(cat /tmp/staging-ping.txt)" = pong || { echo "Unexpected ping payload"; exit 1; }
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 15 "$BASE_URL/api/unrecognized")
+          test "$status" = 404 || { echo 'Unknown /api path returned unexpected status'; exit 1; }
+          # /ready stays restricted to internal monitoring. An operator must verify it separately.
+      - name: Deployed Chromium journeys and axe accessibility (no local Vite fallback)
+        working-directory: frontend
+        env:
+          CI: 'true'
+          DEPLOYED_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deployed-playwright-results
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore

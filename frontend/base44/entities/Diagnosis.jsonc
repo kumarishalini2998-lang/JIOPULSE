@@ -1,0 +1,131 @@
+{
+  "name": "Diagnosis",
+  "type": "object",
+  "properties": {
+    "test_id": {
+      "type": "string",
+      "title": "Network test id"
+    },
+    "headline": {
+      "type": "string",
+      "title": "Headline"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Summary"
+    },
+    "severity": {
+      "type": "string",
+      "title": "Severity",
+      "enum": [
+        "none",
+        "low",
+        "moderate",
+        "high"
+      ],
+      "enumColors": [
+        "green",
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "title": "Evidence strength",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "green"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Findings"
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Hypotheses"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "title": "Recommendations"
+    },
+    "metrics_snapshot": {
+      "type": "object",
+      "title": "Metrics snapshot"
+    },
+    "engine": {
+      "type": "string",
+      "title": "Engine",
+      "enum": [
+        "rules",
+        "ai"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ]
+    }
+  },
+  "required": [
+    "severity",
+    "confidence",
+    "engine"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

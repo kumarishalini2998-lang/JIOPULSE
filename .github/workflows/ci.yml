@@ -1,0 +1,142 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install backend dependencies and Ruff
+        run: pip install -r backend/requirements.txt pytest 'ruff==0.11.13'
+      # Focused, non-style checks while the existing codebase is brought under lint.
+      - name: Backend lint (syntax, undefined names and duplicate definitions)
+        run: ruff check backend/app backend/scripts backend/tests --select E4,E9,F63,F7,F82
+      - name: Backend tests including schema/ORM and migration-order regression checks
+        run: python -m pytest backend/tests -q
+        env:
+          PYTHONPATH: backend
+      - name: Compile backend and migration runner
+        run: python -m compileall -q backend/app backend/scripts
+
+  # Exercise actual SQL against a disposable PostgreSQL service. Never use staging
+  # credentials or run the baseline against an existing untracked database.
+  postgres-schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_only
+          POSTGRES_DB: jiopulse_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d jiopulse_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://ci:ci_only@127.0.0.1:5432/jiopulse_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r backend/requirements.txt
+      - name: Apply migrations on fresh disposable PostgreSQL
+        run: python backend/scripts/db_migrate.py apply --confirm
+      - name: Verify ledger and readiness against migrated schema
+        env:
+          PYTHONPATH: backend
+          APP_ENV: staging
+          SECRET_KEY: ci-only-secret-key-for-schema-validation-not-deployment
+        run: |
+          python backend/scripts/db_migrate.py status | tee /tmp/migration-status.txt
+          grep -q 'pending: 0' /tmp/migration-status.txt
+          python backend/scripts/check_schema.py
+          python - <<'PY'
+          from fastapi.testclient import TestClient
+          from app.main import app
+          with TestClient(app) as client:
+              response = client.get('/ready')
+              assert response.status_code == 200, response.text
+          PY
+      - name: Verify idempotent migration re-apply
+        run: |
+          python backend/scripts/db_migrate.py apply --confirm | tee /tmp/migration-reapply.txt
+          grep -q 'newly applied: 0' /tmp/migration-reapply.txt
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run build
+
+  browser:
+    needs: [backend, postgres-schema, frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r ../backend/requirements.txt
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Start isolated FastAPI with temporary SQLite
+        run: |
+          PYTHONPATH=../backend DATABASE_URL=sqlite:////tmp/jiopulse-browser-${{ github.run_id }}.db python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/jiopulse-api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8000/ready > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/jiopulse-api.log
+          exit 1
+      - name: Chromium desktop/mobile journeys and axe accessibility checks against compiled frontend
+        run: npm run test:e2e
+        env:
+          CI: 'true'
+          E2E_SERVER: preview
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-results
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore

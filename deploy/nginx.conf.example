@@ -1,0 +1,68 @@
+# Example single-origin TLS reverse proxy. Install as a server config only after
+# replacing example.com and provisioning the referenced certificate and key.
+# Adjust root to your deployed frontend/dist absolute path and ensure nginx can read it.
+# This file assumes nginx's standard http context (e.g. sites-enabled include).
+# Keep the FastAPI listener on 127.0.0.1:8000; do not expose port 8000 publicly.
+
+limit_req_zone $binary_remote_addr zone=jiopulse_net:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=jiopulse_net_conn:10m;
+
+server {
+    listen 80;
+    server_name example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name example.com;
+
+    ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    root /srv/jiopulse/frontend/dist;
+    index index.html;
+
+    # Do not serve hidden files or filesystem content outside the SPA.
+    location ~ /\. { return 404; }
+
+    location = /api/v1 { return 404; }
+    location = /api/net { return 404; }
+
+    location ^~ /api/v1/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_http_version 1.1;
+        proxy_read_timeout 60s;
+    }
+
+    location ^~ /api/net/ {
+        # Network probes are unauthenticated: cap concurrent requests, request rate,
+        # upload size, and outbound throughput; tune to capacity before public use.
+        limit_req zone=jiopulse_net burst=12 nodelay;
+        limit_conn jiopulse_net_conn 3;
+        limit_rate 2m;
+        client_max_body_size 8m;
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_http_version 1.1;
+        proxy_read_timeout 60s;
+    }
+
+    # Unknown /api paths must never be answered with SPA HTML.
+    location ^~ /api/ { return 404; }
+    location = /api { return 404; }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

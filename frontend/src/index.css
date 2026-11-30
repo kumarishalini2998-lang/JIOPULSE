@@ -1,0 +1,272 @@
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 221 58% 8%;
+    --foreground: 220 100% 98%;
+    --card: 217 50% 13%;
+    --card-foreground: 220 100% 98%;
+    --popover: 218 52% 11%;
+    --popover-foreground: 220 100% 98%;
+    --primary: 215 100% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 219 52% 11%;
+    --secondary-foreground: 220 100% 98%;
+    --muted: 219 48% 14%;
+    --muted-foreground: 216 24% 66%;
+    --accent: 189 89% 54%;
+    --accent-foreground: 221 58% 8%;
+    --destructive: 355 84% 65%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 155 71% 48%;
+    --warning: 40 90% 61%;
+    --critical: 355 84% 65%;
+    --border: 200 42% 22%;
+    --input: 200 42% 22%;
+    --ring: 189 89% 54%;
+    --radius: 0.875rem;
+    --chart-1: 189 89% 54%;
+    --chart-2: 215 100% 62%;
+    --chart-3: 155 71% 48%;
+    --chart-4: 40 90% 61%;
+    --chart-5: 355 84% 65%;
+    --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --sidebar-background: 220 55% 9%;
+    --sidebar-foreground: 220 100% 98%;
+    --sidebar-primary: 215 100% 54%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 50% 14%;
+    --sidebar-accent-foreground: 220 100% 98%;
+    --sidebar-border: 200 42% 20%;
+    --sidebar-ring: 189 89% 54%;
+    --surface: 219 52% 11%;
+  }
+
+  .light {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 215 100% 54%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 95%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 19% 40%;
+    --accent: 192 92% 34%;
+    --accent-foreground: 0 0% 100%;
+    --border: 214 25% 88%;
+    --input: 214 25% 88%;
+    --ring: 215 100% 46%;
+    --surface: 214 32% 97%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-accent: 214 32% 95%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 25% 90%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body;
+    font-size: 0.9375rem;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(1120px 640px at 4% -16%, hsl(215 100% 58% / 0.22), transparent 62%),
+      radial-gradient(900px 560px at 98% -10%, hsl(189 96% 58% / 0.16), transparent 60%),
+      radial-gradient(820px 600px at 50% 114%, hsl(258 92% 64% / 0.14), transparent 66%),
+      linear-gradient(to right, rgb(126 210 255 / 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(126 210 255 / 0.03) 1px, transparent 1px);
+    background-size: auto, auto, auto, 68px 68px, 68px 68px;
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
+    background-attachment: fixed, fixed, fixed, fixed, fixed;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: hsl(189 89% 54% / 0.28);
+  }
+}
+
+@layer components {
+  .panel {
+    position: relative;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+    background:
+      linear-gradient(180deg, hsl(217 48% 15% / 0.93), hsl(220 54% 9% / 0.9)) padding-box,
+      linear-gradient(152deg, rgb(32 212 242 / 0.5), rgb(255 255 255 / 0.08) 38%, rgb(255 255 255 / 0.04) 62%, rgb(124 92 255 / 0.42)) border-box;
+    box-shadow:
+      0 30px 66px -42px rgb(2 6 18 / 1),
+      inset 0 1px 0 rgb(255 255 255 / 0.05);
+    backdrop-filter: blur(18px) saturate(125%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(130% 90% at 50% -34%, rgb(32 212 242 / 0.13), transparent 62%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .light .panel {
+    background:
+      linear-gradient(180deg, #ffffff, hsl(214 32% 98%)) padding-box,
+      linear-gradient(152deg, rgb(22 119 255 / 0.28), rgb(15 30 60 / 0.07) 45%, rgb(0 176 196 / 0.24)) border-box;
+    box-shadow: 0 22px 48px -34px rgb(15 30 60 / 0.45);
+  }
+
+  .light .panel::before {
+    background: radial-gradient(130% 90% at 50% -34%, rgb(22 119 255 / 0.06), transparent 62%);
+  }
+
+  .panel-flat {
+    @apply rounded-xl border bg-secondary/50;
+    border-color: rgb(32 212 242 / 0.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+
+  .hairline {
+    border: 1px solid rgb(32 212 242 / 0.16);
+  }
+
+  .glow-cyan {
+    box-shadow: 0 0 0 1px rgb(32 212 242 / 0.3), 0 0 46px -10px rgb(32 212 242 / 0.68);
+  }
+
+  .neon-bar {
+    background: linear-gradient(90deg, transparent, rgb(32 212 242 / 0.7), transparent);
+  }
+
+  .mono-label {
+    @apply font-mono uppercase;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .telemetry {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .text-gradient {
+    background: linear-gradient(98deg, #ffffff 4%, #8ceaff 38%, #20d4f2 62%, #7c5cff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .grid-backdrop {
+    background-image:
+      linear-gradient(to right, rgb(32 212 242 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(32 212 242 / 0.06) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 20%, transparent 78%);
+  }
+
+  .scroll-slim {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(32 212 242 / 0.25) transparent;
+  }
+  .scroll-slim::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scroll-slim::-webkit-scrollbar-thumb {
+    background: rgb(32 212 242 / 0.22);
+    border-radius: 999px;
+  }
+  .scroll-slim::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .animate-pulse-slow {
+    animation: pulseSlow 4.5s ease-in-out infinite;
+  }
+  .animate-float {
+    animation: float 7s ease-in-out infinite;
+  }
+  .animate-sheen {
+    animation: sheen 3.2s linear infinite;
+  }
+}
+
+@keyframes pulseSlow {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes sheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+/* Leaflet dark tuning — inverts the keyless OSM basemap into a dark map */
+.leaflet-container {
+  background: #070d19 !important;
+  font-family: var(--font-body) !important;
+}
+.leaflet-tile-pane {
+  filter: invert(1) hue-rotate(185deg) brightness(1.4) contrast(1.02) saturate(0.85);
+}
+.light .leaflet-tile-pane {
+  filter: none;
+}
+.leaflet-control-attribution {
+  background: rgb(8 15 30 / 0.72) !important;
+  color: #6f829c !important;
+  font-size: 9px !important;
+}
+.leaflet-control-attribution a { color: #93a4bd !important; }
+.leaflet-bar a {
+  background: #111e33 !important;
+  color: #f3f7ff !important;
+  border-color: rgb(32 212 242 / 0.2) !important;
+}
+.leaflet-bar a:hover { background: #17263f !important; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip {
+  background: #111e33 !important;
+  color: #f3f7ff !important;
+  border: 1px solid rgb(32 212 242 / 0.2);
+  box-shadow: 0 20px 50px -20px #000 !important;
+}
